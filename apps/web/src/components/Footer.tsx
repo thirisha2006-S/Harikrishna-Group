@@ -10,7 +10,7 @@ export function Footer() {
             <span className="text-lg font-bold text-primary-900">Hare Krishna Group</span>
           </div>
           <p className="mt-3 text-sm text-gray-500">
-            Your trusted marketplace for veterinary medicines, animal health supplements and pet care products.
+            Your trusted marketplace for poultry medicines, hen care, layer & broiler feed, vaccines and equipment.
           </p>
         </div>
         <div>
@@ -41,7 +41,7 @@ export function Footer() {
         </div>
       </div>
       <div className="border-t border-gray-100 py-4 text-center text-xs text-gray-400">
-        © {new Date().getFullYear()} Hare Krishna Group Animal Care Marketplace. All rights reserved.
+        © {new Date().getFullYear()} Hare Krishna Group Poultry & Hen Care Marketplace. All rights reserved.
       </div>
     </footer>
   );

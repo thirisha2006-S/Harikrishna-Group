@@ -40,7 +40,7 @@ export function Header() {
             <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary-800 text-lg text-white">🐾</span>
             <span className="hidden text-lg font-bold leading-tight text-primary-900 sm:block">
               Hare Krishna Group
-              <span className="block text-[10px] font-medium uppercase tracking-wide text-primary-600">Animal Care Marketplace</span>
+              <span className="block text-[10px] font-medium uppercase tracking-wide text-primary-600">Poultry & Hen Care</span>
             </span>
           </Link>
 

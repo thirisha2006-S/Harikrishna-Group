@@ -16,7 +16,7 @@ const SORTS = [
   { value: 'rating', label: 'Customer Ratings' },
 ];
 
-const ANIMALS = ['Cattle', 'Goat', 'Sheep', 'Dog', 'Cat', 'Poultry'];
+const ANIMALS = ['Poultry', 'Hen', 'Layer', 'Broiler', 'Chick'];
 
 function ProductsInner() {
   const router = useRouter();

@@ -80,7 +80,7 @@ export function SearchBar({ autoFocus = false }: { autoFocus?: boolean }) {
             setOpen(true);
           }}
           onFocus={() => setOpen(true)}
-          placeholder="Search medicines, dog food, cattle care..."
+          placeholder="Search poultry medicine, layer feed, vaccines..."
           className="w-full rounded-lg border border-gray-300 bg-white py-2 pl-9 pr-9 text-sm outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
         />
         {q && (

@@ -7,9 +7,9 @@ import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 
 export const metadata: Metadata = {
-  title: 'Hare Krishna Group | Animal Care Marketplace',
+  title: 'Hare Krishna Group | Poultry & Hen Care Marketplace',
   description:
-    'Buy veterinary medicines, animal health supplements, and pet care products for cattle, goats, dogs, cats, and poultry.',
+    'Buy poultry medicines, hen care products, layer & broiler feed, vaccines and equipment for your flock.',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

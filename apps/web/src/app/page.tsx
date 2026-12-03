@@ -9,9 +9,9 @@ import { api } from '@/lib/api';
 import type { Product, Category } from '@/lib/types';
 
 const BANNERS = [
-  { title: 'Trusted Veterinary Medicines', subtitle: 'Genuine products with prescription verification', color: 'from-primary-800 to-primary-600', emoji: '💊' },
-  { title: 'Nutrition for Every Animal', subtitle: 'Cattle, goats, poultry, dogs & cats', color: 'from-emerald-700 to-emerald-500', emoji: '🌾' },
-  { title: 'Farm Healthcare Essentials', subtitle: 'Equipment, vaccines & preventive care', color: 'from-green-800 to-green-600', emoji: '🚜' },
+  { title: 'Complete Poultry & Hen Care', subtitle: 'Medicines, feed, vaccines & equipment for your flock', color: 'from-primary-800 to-primary-600', emoji: '🐔' },
+  { title: 'Layer & Broiler Nutrition', subtitle: 'Layer mash, broiler starter & chick crumble', color: 'from-emerald-700 to-emerald-500', emoji: '🌾' },
+  { title: 'Vaccination & Preventive Care', subtitle: 'Newcastle, Fowl Pox & biosecurity essentials', color: 'from-green-800 to-green-600', emoji: '💉' },
 ];
 
 export default function HomePage() {
