@@ -251,6 +251,21 @@ async function seedCatalog() {
   ];
 
   let gi = 0;
+  // Real product photos bundled under apps/web/public/products, matched by
+  // category so the cart always shows a genuine image (not a random placeholder).
+  const categoryImages: Record<string, string[]> = {
+    'poultry-feed-nutrition': ['layer-mash-feed', 'broiler-starter-feed', 'chick-starter-crumble', 'free-range-layer-feed', 'oyster-shell-grit'],
+    'vitamins-supplements': ['poultry-multivitamin-drops', 'poultry-probiotic-powder', 'egg-layer-booster', 'layer-calcium-supplement', 'poultry-electrolyte-powder', 'chick-vitamin-tonic'],
+    'poultry-equipment': ['poultry-feeder-10kg', 'poultry-drinker-5l', 'treadle-feeder', 'poultry-nest-box'],
+    'grooming-hygiene': ['poultry-disinfectant', 'poultry-marking-dye', 'poultry-litter-bedding'],
+    'egg-production': ['egg-tray-30', 'egg-candling-lamp', 'egg-incubator-56'],
+    'brooding-housing': ['electric-brooder-heater', 'brooding-paper-roll', 'poultry-lighting-led', 'poultry-nest-box'],
+  };
+  const localImg = (category: string, i: number) => {
+    const pool = categoryImages[category] ?? ['layer-mash-feed'];
+    return `/products/${pool[i % pool.length]}.jpg`;
+  };
+
   const pushGenerated = (name: string, price: number, category: string, brandName: string, blurb: string) => {
     const slug = slugify(name);
     products.push({
@@ -270,7 +285,7 @@ async function seedCatalog() {
       taxPercent: 5,
       storageInfo: category === 'poultry-feed-nutrition' ? 'Keep dry and sealed.' : 'Store in a cool, dry place.',
       shelfLife: category === 'poultry-feed-nutrition' ? '4 months' : 'N/A',
-      image: `https://picsum.photos/seed/${slug}/600/600`,
+      image: localImg(category, gi),
     });
     gi++;
   };
