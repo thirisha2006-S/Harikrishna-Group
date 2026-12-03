@@ -1,0 +1,17 @@
+node_modules/
+dist/
+build/
+.next/
+out/
+coverage/
+*.log
+npm-debug.log*
+.env
+.env.local
+.env.*.local
+.DS_Store
+.idea/
+.vscode/
+*.tsbuildinfo
+prisma/dev.db
+apps/api/uploads/

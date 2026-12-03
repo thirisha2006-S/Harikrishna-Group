@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: hkg_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: hkg
+      POSTGRES_PASSWORD: hkg_password
+      POSTGRES_DB: hkg_marketplace
+    ports:
+      - "5432:5432"
+    volumes:
+      - hkg_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hkg -d hkg_marketplace"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  hkg_pgdata:
