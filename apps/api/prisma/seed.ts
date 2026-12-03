@@ -1,5 +1,6 @@
 import { PrismaClient } from '@prisma/client';
 import { hashPassword } from '../src/lib/password.js';
+import { generateReferralCode } from '../src/utils/helpers.js';
 
 const prisma = new PrismaClient();
 
@@ -76,6 +77,12 @@ async function seedUsers() {
     },
   });
 
+  // Backfill referral codes for any seeded user missing one
+  const missing = await prisma.user.findMany({ where: { referralCode: null } });
+  for (const u of missing) {
+    await prisma.user.update({ where: { id: u.id }, data: { referralCode: generateReferralCode(u.email) } });
+  }
+
   console.log('Users seeded');
 }
 
@@ -151,46 +158,140 @@ async function seedCatalog() {
     usageInfo?: string;
     storageInfo?: string;
     shelfLife?: string;
+    image?: string;
   }
 
-  const products: SeedProduct[] = [
-    { name: 'Coccidiostat Soluble Powder 100g', slug: 'coccidiostat-soluble-powder', brand: 'PoultryCare', category: 'poultry-medicines', price: 230, discountPrice: 199, shortDescription: 'Controls coccidiosis in hens.', description: 'Water-soluble coccidiostat for the prevention and treatment of coccidiosis in layers and broilers. Prescription required.', suitableAnimals: ['Poultry'], requiresPrescription: true, stock: 88, ratingAvg: 4.3, ratingCount: 29, soldCount: 130, composition: 'Amprolium 20%', usageInfo: 'Dissolve in drinking water as per veterinary advice.', storageInfo: 'Store in a cool dry place.', shelfLife: '24 months' },
-    { name: 'Poultry Antibiotic Soluble Powder 50g', slug: 'poultry-antibiotic-powder', brand: 'Bayer Animal Health', category: 'poultry-medicines', price: 260, discountPrice: 225, shortDescription: 'Broad-spectrum antibiotic for hens.', description: 'Water-soluble antibiotic for bacterial infections in poultry. Prescription required.', suitableAnimals: ['Poultry'], requiresPrescription: true, stock: 72, ratingAvg: 4.4, ratingCount: 34, soldCount: 150, composition: 'Amoxicillin trihydrate 20%', usageInfo: 'Dissolve in drinking water as directed by a vet.', storageInfo: 'Keep dry.', shelfLife: '24 months' },
-    { name: 'Poultry Dewormer Liquid 100ml', slug: 'poultry-dewormer-liquid', brand: 'Zoetis', category: 'poultry-medicines', price: 210, discountPrice: 180, shortDescription: 'Dewormer for laying hens.', description: 'Anthelmintic liquid to control roundworms and tapeworms in poultry. Prescription required.', suitableAnimals: ['Poultry'], requiresPrescription: true, stock: 64, ratingAvg: 4.2, ratingCount: 22, soldCount: 110, composition: 'Piperazine citrate 10%', usageInfo: 'Administer in drinking water as per vet advice.', storageInfo: 'Store below 25°C.', shelfLife: '24 months' },
-    { name: 'Poultry Multivitamin Drops 100ml', slug: 'poultry-multivitamin-drops', brand: 'PoultryCare', category: 'vitamins-supplements', price: 210, discountPrice: 179, shortDescription: 'Vitamin & electrolyte support for hens.', description: 'Multivitamin drops to boost growth, immunity and egg production in poultry.', suitableAnimals: ['Poultry'], stock: 120, ratingAvg: 4.5, ratingCount: 61, soldCount: 420, composition: 'Vitamin A, D3, E, B-complex, electrolytes', usageInfo: 'Add 5ml per litre of drinking water.', storageInfo: 'Store below 30°C.', shelfLife: '24 months' },
-    { name: 'Poultry Probiotic Powder 250g', slug: 'poultry-probiotic-powder', brand: 'Growmore', category: 'vitamins-supplements', price: 340, discountPrice: 299, shortDescription: 'Gut health probiotic for layers.', description: 'Probiotic blend that improves gut flora, digestion and feed conversion in hens.', suitableAnimals: ['Poultry'], stock: 95, ratingAvg: 4.6, ratingCount: 48, soldCount: 260, composition: 'Lactobacillus, Saccharomyces, enzymes', usageInfo: 'Mix 1g per kg of feed.', storageInfo: 'Keep dry and sealed.', shelfLife: '18 months' },
-    { name: 'Layer Mash Feed 25kg', slug: 'layer-mash-feed', brand: 'Suguna Foods', category: 'poultry-feed-nutrition', price: 950, discountPrice: 890, shortDescription: 'Complete feed for laying hens.', description: 'Nutrient-rich layer mash to maximize egg production and shell quality.', suitableAnimals: ['Poultry'], stock: 60, ratingAvg: 4.5, ratingCount: 72, soldCount: 380, composition: 'Maize, soya, limestone, premix', usageInfo: 'Feed 110-120g per bird per day.', storageInfo: 'Keep dry.', shelfLife: '4 months' },
-    { name: 'Broiler Starter Feed 25kg', slug: 'broiler-starter-feed', brand: 'Venky', category: 'poultry-feed-nutrition', price: 920, discountPrice: 860, shortDescription: 'High-protein starter for broilers.', description: 'Balanced starter feed for fast, healthy broiler growth in the first weeks.', suitableAnimals: ['Poultry'], stock: 55, ratingAvg: 4.4, ratingCount: 58, soldCount: 300, composition: 'Maize, soybean meal, fish meal, vitamins', usageInfo: 'Feed ad-libitum from day 1 to 10.', storageInfo: 'Store in a dry place.', shelfLife: '3 months' },
-    { name: 'Chick Starter Crumble 20kg', slug: 'chick-starter-crumble', brand: 'Godrej Agrovet', category: 'poultry-feed-nutrition', price: 880, discountPrice: 820, shortDescription: 'Starter crumble for day-old chicks.', description: 'Precision nutrition for chicks from hatch to 8 weeks for strong early growth.', suitableAnimals: ['Poultry'], stock: 50, ratingAvg: 4.5, ratingCount: 41, soldCount: 240, composition: 'Crumbled maize-soy blend, coccidiostat-free', usageInfo: 'Feed freely with clean water.', storageInfo: 'Keep dry.', shelfLife: '3 months' },
-    { name: 'Newcastle Disease Vaccine (Prescription)', slug: 'newcastle-vaccine', brand: 'MSD Animal Health', category: 'vaccination-preventive-care', price: 320, shortDescription: 'Newcastle disease vaccine for hens.', description: 'Live attenuated Newcastle disease vaccine. Prescription and cold-chain handling required.', suitableAnimals: ['Poultry'], requiresPrescription: true, stock: 40, ratingAvg: 4.7, ratingCount: 26, soldCount: 120, composition: 'Live attenuated Newcastle disease virus', usageInfo: 'Administer by eye drop or drinking water as per vet schedule.', storageInfo: 'Store at 2-8°C.', shelfLife: '12 months' },
-    { name: 'Fowl Pox Vaccine (Prescription)', slug: 'fowl-pox-vaccine', brand: 'Zoetis', category: 'vaccination-preventive-care', price: 300, discountPrice: 270, shortDescription: 'Fowl pox prevention vaccine.', description: 'Vaccine for prevention of fowl pox in layers and broilers. Prescription required.', suitableAnimals: ['Poultry'], requiresPrescription: true, stock: 38, ratingAvg: 4.5, ratingCount: 19, soldCount: 95, composition: 'Live fowl pox virus', usageInfo: 'Wing-web stab method by a veterinarian.', storageInfo: 'Store at 2-8°C.', shelfLife: '12 months' },
-    { name: 'Poultry Feeder (10 kg, Plastic)', slug: 'poultry-feeder-10kg', brand: 'Godrej Agrovet', category: 'poultry-equipment', price: 420, discountPrice: 360, shortDescription: 'Durable hanging feeder for hens.', description: 'Anti-waste plastic hanging feeder suitable for layers and broilers.', suitableAnimals: ['Poultry'], stock: 70, ratingAvg: 4.3, ratingCount: 33, soldCount: 200, storageInfo: 'Clean regularly.', shelfLife: 'N/A' },
-    { name: 'Poultry Drinker (5 L, Plastic)', slug: 'poultry-drinker-5l', brand: 'Godrej Agrovet', category: 'poultry-equipment', price: 260, discountPrice: 220, shortDescription: 'Automatic water drinker for poultry.', description: 'Hygienic 5-litre drinker that keeps water clean and reduces spillage.', suitableAnimals: ['Poultry'], stock: 85, ratingAvg: 4.4, ratingCount: 37, soldCount: 230, storageInfo: 'Clean frequently.', shelfLife: 'N/A' },
-    { name: 'Electric Brooder Heater 100W', slug: 'electric-brooder-heater', brand: 'Growmore', category: 'brooding-housing', price: 1450, discountPrice: 1299, shortDescription: 'Warmth for day-old chicks.', description: 'Energy-efficient electric brooder heater to maintain ideal brooding temperature.', suitableAnimals: ['Poultry'], stock: 30, ratingAvg: 4.5, ratingCount: 24, soldCount: 90, storageInfo: 'Keep away from water.', shelfLife: 'N/A' },
-    { name: 'Brooding Paper Roll (Pack of 5)', slug: 'brooding-paper-roll', brand: 'Growmore', category: 'brooding-housing', price: 340, discountPrice: 290, shortDescription: 'Anti-slip brooding paper.', description: 'Non-slip paper for brooding floors to prevent spraddle in chicks.', suitableAnimals: ['Poultry'], stock: 60, ratingAvg: 4.2, ratingCount: 15, soldCount: 70, storageInfo: 'Store dry.', shelfLife: 'N/A' },
-    { name: 'Egg Tray (30-egg, Plastic)', slug: 'egg-tray-30', brand: 'Godrej Agrovet', category: 'egg-production', price: 180, discountPrice: 150, shortDescription: 'Stackable 30-egg tray.', description: 'Durable plastic egg tray for safe collection, storage and transport of eggs.', suitableAnimals: ['Poultry'], stock: 110, ratingAvg: 4.4, ratingCount: 44, soldCount: 320, storageInfo: 'Clean between uses.', shelfLife: 'N/A' },
-    { name: 'Egg Candling Lamp LED', slug: 'egg-candling-lamp', brand: 'Growmore', category: 'egg-production', price: 560, discountPrice: 499, shortDescription: 'Check egg fertility with LED light.', description: 'Bright LED candling lamp to inspect eggs for fertility and cracks.', suitableAnimals: ['Poultry'], stock: 42, ratingAvg: 4.5, ratingCount: 27, soldCount: 130, storageInfo: 'Handle with care.', shelfLife: 'N/A' },
-    { name: 'Poultry Farm Disinfectant 1L', slug: 'poultry-disinfectant', brand: 'Virbac', category: 'grooming-hygiene', price: 380, discountPrice: 330, shortDescription: 'Biosecurity disinfectant for sheds.', description: 'Broad-spectrum disinfectant for poultry sheds, feeders and drinkers.', suitableAnimals: ['Poultry'], stock: 75, ratingAvg: 4.5, ratingCount: 39, soldCount: 210, composition: 'Glutaraldehyde + QAC', usageInfo: 'Dilute 1:100 for routine disinfection.', storageInfo: 'Store cool, away from sunlight.', shelfLife: '24 months' },
-    { name: 'Poultry Spray Marking Dye 500ml', slug: 'poultry-marking-dye', brand: 'PoultryCare', category: 'grooming-hygiene', price: 240, discountPrice: 199, shortDescription: 'Non-toxic flock marking spray.', description: 'Safe, non-toxic spray dye to mark and identify birds in a flock.', suitableAnimals: ['Poultry'], stock: 65, ratingAvg: 4.1, ratingCount: 18, soldCount: 80, storageInfo: 'Store below 30°C.', shelfLife: '24 months' },
-    { name: 'Poultry First Aid Kit', slug: 'poultry-first-aid-kit', brand: 'Godrej Agrovet', category: 'farm-healthcare', price: 890, discountPrice: 799, shortDescription: 'First aid essentials for poultry.', description: 'Complete first aid kit with antiseptics, dressings and electrolytes for poultry emergencies.', suitableAnimals: ['Poultry'], stock: 34, ratingAvg: 4.6, ratingCount: 22, soldCount: 85, storageInfo: 'Store in a cool dry place.', shelfLife: 'N/A' },
-    { name: 'Egg Layer Booster Supplement 1kg', slug: 'egg-layer-booster', brand: 'Himalaya Animal Health', category: 'vitamins-supplements', price: 470, discountPrice: 420, shortDescription: 'Boost egg size and shell strength.', description: 'Calcium and vitamin booster to improve egg size, shell quality and laying rate.', suitableAnimals: ['Poultry'], stock: 80, ratingAvg: 4.6, ratingCount: 51, soldCount: 290, composition: 'Calcium, vitamin D3, lysine, methionine', usageInfo: 'Mix 5g per kg of feed.', storageInfo: 'Keep dry.', shelfLife: '18 months' },
-    { name: 'Poultry Testing Kit (Worm & Coccidia)', slug: 'poultry-testing-kit', brand: 'Bayer Animal Health', category: 'health-testing', price: 640, discountPrice: 570, shortDescription: 'On-farm worm & coccidia test kit.', description: 'Rapid on-farm test kit to screen droppings for worms and coccidia in your flock.', suitableAnimals: ['Poultry'], stock: 36, ratingAvg: 4.4, ratingCount: 20, soldCount: 75, storageInfo: 'Store at room temperature.', shelfLife: '18 months' },
-    { name: 'Poultry Electrolyte Powder 200g', slug: 'poultry-electrolyte-powder', brand: 'PoultryCare', category: 'vitamins-supplements', price: 190, discountPrice: 160, shortDescription: 'Hydration & recovery electrolytes.', description: 'Electrolyte powder to restore hydration and balance during heat stress or recovery.', suitableAnimals: ['Poultry'], stock: 100, ratingAvg: 4.5, ratingCount: 46, soldCount: 280, composition: 'Sodium, potassium, chloride, glucose', usageInfo: 'Add 1g per litre of water.', storageInfo: 'Keep dry.', shelfLife: '24 months' },
-    { name: 'Layer Calcium Supplement 1kg', slug: 'layer-calcium-supplement', brand: 'Himalaya Animal Health', category: 'vitamins-supplements', price: 360, discountPrice: 320, shortDescription: 'Calcium for strong eggshells.', description: 'Highly available calcium supplement to prevent thin shells and improve laying performance in hens.', suitableAnimals: ['Poultry'], stock: 90, ratingAvg: 4.6, ratingCount: 53, soldCount: 300, composition: 'Calcium carbonate, vitamin D3', usageInfo: 'Mix 10g per kg of feed.', storageInfo: 'Keep dry.', shelfLife: '18 months' },
-    { name: 'Oyster Shell Grit 2kg', slug: 'oyster-shell-grit', brand: 'Growmore', category: 'poultry-feed-nutrition', price: 220, discountPrice: 189, shortDescription: 'Grit & calcium for laying hens.', description: 'Clean oyster shell grit that provides slow-release calcium and aids digestion in hens.', suitableAnimals: ['Poultry'], stock: 110, ratingAvg: 4.5, ratingCount: 41, soldCount: 240, composition: 'Crushed oyster shell calcium carbonate', usageInfo: 'Offer free-choice in a separate feeder.', storageInfo: 'Store dry.', shelfLife: 'N/A' },
-    { name: 'Free Range Layer Feed 25kg', slug: 'free-range-layer-feed', brand: 'Suguna Foods', category: 'poultry-feed-nutrition', price: 990, discountPrice: 930, shortDescription: 'Premium feed for free-range hens.', description: 'Balanced free-range layer feed with natural grains for healthy hens and rich, golden yolks.', suitableAnimals: ['Poultry'], stock: 48, ratingAvg: 4.7, ratingCount: 57, soldCount: 290, composition: 'Maize, wheat, soya, oyster shell, premix', usageInfo: 'Feed 120g per bird per day.', storageInfo: 'Keep dry.', shelfLife: '4 months' },
-    { name: 'Poultry Nest Box (Plastic)', slug: 'poultry-nest-box', brand: 'Godrej Agrovet', category: 'brooding-housing', price: 540, discountPrice: 470, shortDescription: 'Comfortable laying nest for hens.', description: 'Durable, easy-to-clean plastic nest box that encourages clean egg laying and reduces breakage.', suitableAnimals: ['Poultry'], stock: 52, ratingAvg: 4.4, ratingCount: 29, soldCount: 150, storageInfo: 'Clean regularly.', shelfLife: 'N/A' },
-    { name: 'Egg Incubator 56 Eggs (Automatic)', slug: 'egg-incubator-56', brand: 'Growmore', category: 'egg-production', price: 8900, discountPrice: 8200, shortDescription: 'Automatic egg incubator for hatching.', description: 'Automatic temperature and humidity controlled incubator with egg turning for 56 eggs.', suitableAnimals: ['Poultry'], stock: 18, ratingAvg: 4.6, ratingCount: 34, soldCount: 80, storageInfo: 'Keep in a dry room.', shelfLife: 'N/A' },
-    { name: 'Treadle Poultry Feeder (Anti-Rat)', slug: 'treadle-feeder', brand: 'Godrej Agrovet', category: 'poultry-equipment', price: 1250, discountPrice: 1120, shortDescription: 'Rat-proof treadle feeder.', description: 'Gravity treadle feeder that keeps feed secure from rats and wild birds while hens feed easily.', suitableAnimals: ['Poultry'], stock: 30, ratingAvg: 4.5, ratingCount: 26, soldCount: 95, storageInfo: 'Clean regularly.', shelfLife: 'N/A' },
-    { name: 'Poultry LED Lighting (10W)', slug: 'poultry-lighting-led', brand: 'Growmore', category: 'brooding-housing', price: 640, discountPrice: 560, shortDescription: 'Warm LED light for layers.', description: 'Energy-efficient warm LED lighting to maintain optimal laying light hours in the coop.', suitableAnimals: ['Poultry'], stock: 44, ratingAvg: 4.3, ratingCount: 21, soldCount: 88, storageInfo: 'Keep dry.', shelfLife: 'N/A' },
-    { name: 'Chick Vitamin Tonic 100ml', slug: 'chick-vitamin-tonic', brand: 'PoultryCare', category: 'vitamins-supplements', price: 180, discountPrice: 150, shortDescription: 'Growth tonic for day-old chicks.', description: 'Vitamin and amino-acid tonic to support early growth and immunity in chicks.', suitableAnimals: ['Poultry'], stock: 105, ratingAvg: 4.5, ratingCount: 39, soldCount: 230, composition: 'Vitamin A, B-complex, amino acids', usageInfo: 'Add 2ml per litre of water for first 7 days.', storageInfo: 'Store below 30°C.', shelfLife: '18 months' },
-    { name: 'Poultry Litter Bedding (Wood Shavings) 20kg', slug: 'poultry-litter-bedding', brand: 'Godrej Agrovet', category: 'brooding-housing', price: 480, discountPrice: 420, shortDescription: 'Dry, absorbent bedding for coops.', description: 'Dust-free kiln-dried wood shavings that keep the coop dry, warm and hygienic.', suitableAnimals: ['Poultry'], stock: 70, ratingAvg: 4.4, ratingCount: 27, soldCount: 160, storageInfo: 'Store dry.', shelfLife: 'N/A' },
-    { name: 'Tylosin Respiratory Solution 100ml', slug: 'tylosin-respiratory-solution', brand: 'Bayer Animal Health', category: 'poultry-medicines', price: 340, discountPrice: 299, shortDescription: 'Respiratory infection treatment for hens.', description: 'Antibiotic solution for respiratory infections such as mycoplasmosis in poultry. Prescription required.', suitableAnimals: ['Poultry'], requiresPrescription: true, stock: 58, ratingAvg: 4.4, ratingCount: 24, soldCount: 105, composition: 'Tylosin tartrate 20%', usageInfo: 'Administer in drinking water as directed by a veterinarian.', storageInfo: 'Store below 25°C, protect from light.', shelfLife: '24 months' },
-    { name: 'Poultry Health Tonic 1L', slug: 'poultry-health-tonic', brand: 'Himalaya Animal Health', category: 'farm-healthcare', price: 420, discountPrice: 370, shortDescription: 'General health & appetite tonic.', description: 'Herbal tonic to improve appetite, vitality and overall health of the flock.', suitableAnimals: ['Poultry'], stock: 76, ratingAvg: 4.5, ratingCount: 33, soldCount: 180, composition: 'Herbal extracts, vitamins, minerals', usageInfo: 'Add 10ml per litre of drinking water.', storageInfo: 'Store below 30°C.', shelfLife: '18 months' },
+  const products: SeedProduct[] = [];
+
+  // Retained prescription / medicine / vaccine / testing items (kept for the
+  // prescription + cold-chain demo flows). These are NOT part of the 120 list.
+  const retained: SeedProduct[] = [
+    { name: 'Coccidiostat Soluble Powder 100g', slug: 'coccidiostat-soluble-powder', brand: 'PoultryCare', category: 'poultry-medicines', price: 230, discountPrice: 199, shortDescription: 'Controls coccidiosis in hens.', description: 'Water-soluble coccidiostat for the prevention and treatment of coccidiosis in layers and broilers. Prescription required.', suitableAnimals: ['Poultry'], requiresPrescription: true, stock: 88, ratingAvg: 4.3, ratingCount: 29, soldCount: 130, composition: 'Amprolium 20%', usageInfo: 'Dissolve in drinking water as per veterinary advice.', storageInfo: 'Store in a cool dry place.', shelfLife: '24 months', image: productImage('coccidiostat-soluble-powder') },
+    { name: 'Poultry Antibiotic Soluble Powder 50g', slug: 'poultry-antibiotic-powder', brand: 'Bayer Animal Health', category: 'poultry-medicines', price: 260, discountPrice: 225, shortDescription: 'Broad-spectrum antibiotic for hens.', description: 'Water-soluble antibiotic for bacterial infections in poultry. Prescription required.', suitableAnimals: ['Poultry'], requiresPrescription: true, stock: 72, ratingAvg: 4.4, ratingCount: 34, soldCount: 150, composition: 'Amoxicillin trihydrate 20%', usageInfo: 'Dissolve in drinking water as directed by a vet.', storageInfo: 'Keep dry.', shelfLife: '24 months', image: productImage('poultry-antibiotic-powder') },
+    { name: 'Poultry Dewormer Liquid 100ml', slug: 'poultry-dewormer-liquid', brand: 'Zoetis', category: 'poultry-medicines', price: 210, discountPrice: 180, shortDescription: 'Dewormer for laying hens.', description: 'Anthelmintic liquid to control roundworms and tapeworms in poultry. Prescription required.', suitableAnimals: ['Poultry'], requiresPrescription: true, stock: 64, ratingAvg: 4.2, ratingCount: 22, soldCount: 110, composition: 'Piperazine citrate 10%', usageInfo: 'Administer in drinking water as per vet advice.', storageInfo: 'Store below 25°C.', shelfLife: '24 months', image: productImage('poultry-dewormer-liquid') },
+    { name: 'Tylosin Respiratory Solution 100ml', slug: 'tylosin-respiratory-solution', brand: 'Bayer Animal Health', category: 'poultry-medicines', price: 340, discountPrice: 299, shortDescription: 'Respiratory infection treatment for hens.', description: 'Antibiotic solution for respiratory infections such as mycoplasmosis in poultry. Prescription required.', suitableAnimals: ['Poultry'], requiresPrescription: true, stock: 58, ratingAvg: 4.4, ratingCount: 24, soldCount: 105, composition: 'Tylosin tartrate 20%', usageInfo: 'Administer in drinking water as directed by a veterinarian.', storageInfo: 'Store below 25°C, protect from light.', shelfLife: '24 months', image: productImage('tylosin-respiratory-solution') },
+    { name: 'Newcastle Disease Vaccine (Prescription)', slug: 'newcastle-vaccine', brand: 'MSD Animal Health', category: 'vaccination-preventive-care', price: 320, shortDescription: 'Newcastle disease vaccine for hens.', description: 'Live attenuated Newcastle disease vaccine. Prescription and cold-chain handling required.', suitableAnimals: ['Poultry'], requiresPrescription: true, stock: 40, ratingAvg: 4.7, ratingCount: 26, soldCount: 120, composition: 'Live attenuated Newcastle disease virus', usageInfo: 'Administer by eye drop or drinking water as per vet schedule.', storageInfo: 'Store at 2-8°C.', shelfLife: '12 months', image: productImage('newcastle-vaccine') },
+    { name: 'Fowl Pox Vaccine (Prescription)', slug: 'fowl-pox-vaccine', brand: 'Zoetis', category: 'vaccination-preventive-care', price: 300, discountPrice: 270, shortDescription: 'Fowl pox prevention vaccine.', description: 'Vaccine for prevention of fowl pox in layers and broilers. Prescription required.', suitableAnimals: ['Poultry'], requiresPrescription: true, stock: 38, ratingAvg: 4.5, ratingCount: 19, soldCount: 95, composition: 'Live fowl pox virus', usageInfo: 'Wing-web stab method by a veterinarian.', storageInfo: 'Store at 2-8°C.', shelfLife: '12 months', image: productImage('fowl-pox-vaccine') },
+    { name: 'Poultry Testing Kit (Worm & Coccidia)', slug: 'poultry-testing-kit', brand: 'Bayer Animal Health', category: 'health-testing', price: 640, discountPrice: 570, shortDescription: 'On-farm worm & coccidia test kit.', description: 'Rapid on-farm test kit to screen droppings for worms and coccidia in your flock.', suitableAnimals: ['Poultry'], stock: 36, ratingAvg: 4.4, ratingCount: 20, soldCount: 75, storageInfo: 'Store at room temperature.', shelfLife: '18 months', image: productImage('poultry-testing-kit') },
+  ];
+  products.push(...retained);
+
+  // ---- 120-product catalogue (grouped as supplied) ----
+  type Row = [string, number];
+  type RowCat = [string, number, string];
+
+  const feedRows: Row[] = [
+    ['Layer Mash Feed', 950], ['Broiler Starter Feed', 920], ['Broiler Grower Feed', 940],
+    ['Broiler Finisher Feed', 960], ['Chick Starter Crumbles', 880], ['Chick Grower Feed', 900],
+    ['Layer Pellets', 970], ['Poultry Concentrate Feed', 1200], ['Organic Poultry Feed', 1100],
+    ['Maize Feed', 600], ['Broken Rice Feed', 550], ['Wheat Bran', 480], ['Rice Bran', 460],
+    ['Soybean Meal', 720], ['Groundnut Cake', 680], ['Fish Meal', 850], ['Mineral-Rich Feed', 640],
+    ['Breeder Chicken Feed', 1250], ['Duck Feed', 980], ['Country Chicken Feed', 1050],
+  ];
+  const vitaminRows: Row[] = [
+    ['Poultry Multivitamin Syrup', 210], ['Vitamin A Supplement', 180], ['Vitamin D3 Drops', 190],
+    ['Vitamin E + Selenium', 260], ['Vitamin B Complex', 170], ['Calcium Liquid', 220],
+    ['Calcium Powder', 200], ['Electrolyte Powder', 190], ['Probiotic Powder', 340],
+    ['Prebiotic Supplement', 300], ['Amino Acid Supplement', 360], ['Liver Tonic', 240],
+    ['Mineral Mixture', 230], ['Protein Supplement', 420], ['Shell Strengthening Supplement', 330],
+    ['Vitamin C Powder', 160], ['Glucose Powder', 150], ['Poultry Energy Booster', 280],
+    ['Trace Mineral Supplement', 250], ['Gut Health Supplement', 370],
+  ];
+  const equipRows: Row[] = [
+    ['Automatic Chicken Feeder', 1450], ['Manual Chicken Feeder', 420], ['Chick Feeder', 260],
+    ['Hanging Feeder', 380], ['Poultry Water Drinker', 260], ['Automatic Waterer', 1250],
+    ['Chick Waterer', 220], ['Nipple Drinker', 180], ['Poultry Feed Storage Bin', 2200],
+    ['Egg Incubator', 8900], ['Egg Turner', 1450], ['Egg Hatching Tray', 540],
+    ['Digital Temperature Controller', 1850], ['Poultry Heating Lamp', 640], ['Brooder Guard', 480],
+    ['Chick Brooder', 2600], ['Nesting Box', 540], ['Egg Collection Tray', 320],
+    ['Poultry Cage', 3200], ['Poultry Transport Crate', 450],
+  ];
+  const hygieneRows: Row[] = [
+    ['Poultry House Disinfectant', 380], ['Poultry Floor Cleaner', 300], ['Poultry Equipment Cleaner', 280],
+    ['Poultry Litter', 480], ['Rice Husk Bedding', 420], ['Wood Shavings Bedding', 480],
+    ['Footbath Disinfectant', 340], ['Egg Cleaning Brush', 160], ['Egg Washing Machine', 6500],
+    ['Hand Sanitizer', 220], ['Poultry Waste Scraper', 240], ['Cleaning Brush Set', 360],
+    ['Farm Sprayer', 1450], ['Waste Collection Tray', 320], ['Odour Control Powder', 260],
+  ];
+  const eggRows: Row[] = [
+    ['Egg Cartons', 180], ['Egg Trays', 180], ['Egg Storage Boxes', 240], ['Egg Candling Lamp', 560],
+    ['Digital Egg Candler', 1450], ['Incubator Thermometer', 320], ['Incubator Hygrometer', 340],
+    ['Hatching Basket', 420], ['Egg Packing Boxes', 260], ['Egg Weighing Scale', 890],
+  ];
+  const accessoryRows: Row[] = [
+    ['Poultry Netting', 1450], ['Chicken Coop', 8900], ['Poultry Cage Door', 540],
+    ['Chick Protection Guard', 480], ['Poultry Feed Scoop', 160], ['Feed Measuring Cup', 140],
+    ['Water Storage Tank', 3200], ['Poultry Farm Gloves', 240], ['Farm Gumboots', 640],
+    ['Poultry Farm Apron', 220], ['Chicken Leg Bands', 180], ['Poultry Identification Tags', 260],
+    ['Poultry Catching Net', 540], ['Poultry Transport Bag', 320], ['Poultry Farm Weighing Scale', 1850],
+  ];
+  const additionalRows: RowCat[] = [
+    ['Chick Starter Kit', 1450, 'brooding-housing'], ['Brooder Heating Plate', 1850, 'brooding-housing'],
+    ['Infrared Heat Lamp', 1250, 'brooding-housing'], ['Poultry Cooling Fan', 2600, 'poultry-equipment'],
+    ['Poultry Fogger', 3200, 'poultry-equipment'], ['Ventilation Fan', 2200, 'poultry-equipment'],
+    ['Automatic Egg Collector', 4500, 'egg-production'], ['Egg Sorting Machine', 12000, 'egg-production'],
+    ['Egg Grading Machine', 15000, 'egg-production'], ['Poultry Feeder Pipe', 320, 'poultry-equipment'],
+    ['Water Nipple Connector', 180, 'poultry-equipment'], ['Poultry Drinkers Stand', 540, 'poultry-equipment'],
+    ['Chick Feeding Tray', 220, 'poultry-equipment'], ['Poultry Nest Pad', 240, 'brooding-housing'],
+    ['Egg Incubator Spare Parts', 890, 'egg-production'], ['Poultry Cage Flooring', 640, 'poultry-equipment'],
+    ['Poultry Door Lock', 220, 'poultry-equipment'], ['Poultry Feed Trolley', 2200, 'poultry-equipment'],
+    ['Poultry Farm Lighting', 640, 'brooding-housing'], ['Poultry Egg Packing Machine', 22000, 'egg-production'],
   ];
 
+  const slugify = (s: string) =>
+    s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+
+  const groups: { category: string; brands: string[]; blurb: string; rows: Row[] }[] = [
+    { category: 'poultry-feed-nutrition', brands: ['Godrej Agrovet', 'Suguna Foods', 'Venky', 'Growmore'], blurb: 'Balanced, quality nutrition for healthy and productive poultry.', rows: feedRows },
+    { category: 'vitamins-supplements', brands: ['PoultryCare', 'Himalaya Animal Health', 'Growmore'], blurb: 'Vitamins and supplements to support growth, immunity and egg quality.', rows: vitaminRows },
+    { category: 'poultry-equipment', brands: ['Godrej Agrovet', 'Growmore'], blurb: 'Durable, practical equipment for everyday poultry keeping.', rows: equipRows },
+    { category: 'grooming-hygiene', brands: ['Virbac', 'Bayer Animal Health', 'PoultryCare'], blurb: 'Cleaning and biosecurity essentials for a hygienic poultry house.', rows: hygieneRows },
+    { category: 'egg-production', brands: ['Growmore', 'Godrej Agrovet'], blurb: 'Egg handling and hatching essentials for better yields.', rows: eggRows },
+    { category: 'poultry-equipment', brands: ['Godrej Agrovet', 'Growmore'], blurb: 'Handy farm accessories to make poultry keeping easier.', rows: accessoryRows },
+  ];
+
+  let gi = 0;
+  const pushGenerated = (name: string, price: number, category: string, brandName: string, blurb: string) => {
+    const slug = slugify(name);
+    products.push({
+      name,
+      slug,
+      brand: brandName,
+      category,
+      price,
+      discountPrice: Math.round(price * 0.88),
+      shortDescription: name,
+      description: `${name} by ${brandName}. ${blurb}`,
+      suitableAnimals: ['Poultry'],
+      stock: 30 + ((gi * 7) % 80),
+      ratingAvg: Number((4.2 + (gi % 5) * 0.1).toFixed(1)),
+      ratingCount: 10 + ((gi * 3) % 40),
+      soldCount: 50 + ((gi * 5) % 300),
+      taxPercent: 5,
+      storageInfo: category === 'poultry-feed-nutrition' ? 'Keep dry and sealed.' : 'Store in a cool, dry place.',
+      shelfLife: category === 'poultry-feed-nutrition' ? '4 months' : 'N/A',
+      image: `https://picsum.photos/seed/${slug}/600/600`,
+    });
+    gi++;
+  };
+
+  for (const g of groups) {
+    g.rows.forEach(([name, price], idx) => {
+      pushGenerated(name, price, g.category, g.brands[idx % g.brands.length], g.blurb);
+    });
+  }
+  for (const [name, price, category] of additionalRows) {
+    const brands = category === 'egg-production' ? ['Growmore', 'Godrej Agrovet'] : category === 'brooding-housing' ? ['Growmore', 'Godrej Agrovet'] : ['Godrej Agrovet', 'Growmore'];
+    const blurb = category === 'egg-production'
+      ? 'Egg handling and hatching essentials for better yields.'
+      : category === 'brooding-housing'
+        ? 'Brooding and housing essentials for healthy chicks.'
+        : 'Durable, practical equipment for everyday poultry keeping.';
+    pushGenerated(name, price, category, brands[gi % brands.length], blurb);
+  }
+
   for (const p of products) {
-    const images = [{ url: productImage(p.slug), position: 0 }];
+    const images = [{ url: p.image ?? productImage(p.slug), position: 0 }];
     const created = await prisma.product.create({
       data: {
         name: p.name,
@@ -251,9 +352,39 @@ async function seedCatalog() {
   console.log(`Seeded ${products.length} poultry products across ${categories.length} categories`);
 }
 
+async function seedGrowth() {
+  const existing = await prisma.pricePoint.count();
+  if (existing === 0) {
+    await prisma.pricePoint.createMany({
+      data: [
+        { category: 'EGG', location: 'Karnataka', price: 6.5, unit: 'piece' },
+        { category: 'LAYER_FEED', location: 'Karnataka', price: 38, unit: 'kg' },
+        { category: 'BROILER_FEED', location: 'Karnataka', price: 40, unit: 'kg' },
+        { category: 'CHICK_FEED', location: 'Karnataka', price: 42, unit: 'kg' },
+      ],
+    });
+    console.log('Price board seeded');
+  }
+
+  const posts = await prisma.communityPost.count();
+  if (posts === 0) {
+    const customer = await prisma.user.findUnique({ where: { email: 'customer@hkg.in' } });
+    if (customer) {
+      await prisma.communityPost.createMany({
+        data: [
+          { userId: customer.id, title: 'Best time to vaccinate layers?', body: 'I have 200 layers around 8 weeks old. When should I schedule the Newcastle booster? Any tips from fellow farmers?', likes: 12 },
+          { userId: customer.id, title: 'My free-range hens finally started laying!', body: 'Switched to the free-range layer feed and oyster shell grit. Egg quality improved a lot. Sharing my setup photos.', likes: 27 },
+        ],
+      });
+      console.log('Community posts seeded');
+    }
+  }
+}
+
 async function main() {
   await seedUsers();
   await seedCatalog();
+  await seedGrowth();
   console.log('Seed complete');
 }
 

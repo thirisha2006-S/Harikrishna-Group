@@ -8,6 +8,7 @@ import {
 } from '../lib/jwt.js';
 import { createOtp, verifyOtp } from '../lib/otp.js';
 import { notify } from '../lib/notify.js';
+import { generateReferralCode } from '../utils/helpers.js';
 import { authenticate } from '../middleware/auth.js';
 import { validateBody } from '../middleware/validate.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
@@ -34,20 +35,29 @@ authRouter.post(
   '/register',
   validateBody(registerSchema),
   asyncHandler(async (req, res) => {
-    const { email, phone, password, role, firstName, lastName, shopName, gstin } = req.body;
+    const { email, phone, password, role, firstName, lastName, shopName, gstin, referralCode: refCode } = req.body;
 
     const existing = await prisma.user.findFirst({
       where: { OR: [{ email }, ...(phone ? [{ phone }] : [])] },
     });
     if (existing) throw ApiError.conflict('An account with this email or phone already exists');
 
+    let referredBy: string | null = null;
+    if (refCode) {
+      const referrer = await prisma.user.findUnique({ where: { referralCode: refCode.toUpperCase() } });
+      if (referrer && referrer.id) referredBy = referrer.id;
+    }
+
     const passwordHash = await hashPassword(password);
+    const referralCode = generateReferralCode(firstName);
     const user = await prisma.user.create({
       data: {
         email,
         phone: phone ?? null,
         passwordHash,
         role,
+        referralCode,
+        referredBy,
         customerProfile:
           role === 'CUSTOMER'
             ? { create: { firstName, lastName } }

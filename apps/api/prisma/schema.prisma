@@ -108,6 +108,8 @@ model User {
   isBlocked    Boolean  @default(false)
   emailVerified Boolean @default(false)
   phoneVerified Boolean @default(false)
+  referralCode  String?  @unique
+  referredBy    String?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
@@ -121,6 +123,9 @@ model User {
   notifications   Notification[]
   auditLogs       AuditLog[]
   otpCodes        OtpCode[]
+  flockProfiles   FlockProfile[]
+  communityPosts  CommunityPost[]
+  doctorSessions  DoctorSession[]
 
   @@index([role])
 }
@@ -133,6 +138,7 @@ model CustomerProfile {
   lastName  String
   gender    String?
   dob       DateTime?
+  loyaltyPoints Int @default(0)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
@@ -587,4 +593,69 @@ model AuditLog {
 
   @@index([userId])
   @@index([entity])
+}
+
+// ----------------------------- Growth / Engagement -----------------------------
+
+model FlockProfile {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  birdType  String   // Layer | Broiler | Chick | Mixed
+  breed     String?
+  size      Int      // number of birds
+  ageWeeks  Int?
+  notes     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model PricePoint {
+  id         String   @id @default(cuid())
+  category   String   // EGG | LAYER_FEED | BROILER_FEED | CHICK_FEED
+  location   String   @default("Karnataka")
+  price      Decimal  @db.Decimal(10, 2)
+  unit       String   @default("kg")
+  recordedAt DateTime @default(now())
+
+  @@index([category])
+}
+
+model CommunityPost {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  body      String   @db.Text
+  images    String[] @default([])
+  likes     Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model DoctorSession {
+  id        String          @id @default(cuid())
+  userId    String
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject   String?
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+  messages  DoctorMessage[]
+
+  @@index([userId])
+}
+
+model DoctorMessage {
+  id        String        @id @default(cuid())
+  sessionId String
+  session   DoctorSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  sender    String        // USER | DOCTOR
+  content   String        @db.Text
+  createdAt DateTime      @default(now())
+
+  @@index([sessionId])
 }

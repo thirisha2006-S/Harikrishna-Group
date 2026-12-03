@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Search, X } from 'lucide-react';
+import { Search, X, Mic } from 'lucide-react';
 import { api } from '@/lib/api';
+import { useLanguage } from '@/context/LanguageContext';
 
 interface Suggestion {
   products: { id: string; name: string; slug: string }[];
@@ -11,13 +12,47 @@ interface Suggestion {
   brands: { id: string; name: string; slug: string }[];
 }
 
+interface SpeechRecognitionLike {
+  lang: string;
+  interimResults: boolean;
+  onstart: (() => void) | null;
+  onend: (() => void) | null;
+  onresult: ((e: { results: { [k: number]: { [k: number]: { transcript: string } } } }) => void) | null;
+  start: () => void;
+}
+
 export function SearchBar({ autoFocus = false }: { autoFocus?: boolean }) {
+  const { t } = useLanguage();
   const [q, setQ] = useState('');
   const [open, setOpen] = useState(false);
   const [suggestions, setSuggestions] = useState<Suggestion | null>(null);
   const [recent, setRecent] = useState<string[]>([]);
+  const [listening, setListening] = useState(false);
   const boxRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
+
+  const startVoice = () => {
+    const SR = (window as unknown as { webkitSpeechRecognition?: new () => SpeechRecognitionLike; SpeechRecognition?: new () => SpeechRecognitionLike }).webkitSpeechRecognition
+      || (window as unknown as { SpeechRecognition?: new () => SpeechRecognitionLike }).SpeechRecognition;
+    if (!SR) return;
+    const rec = new SR();
+    rec.lang = 'en-IN';
+    rec.interimResults = false;
+    rec.onstart = () => setListening(true);
+    rec.onend = () => setListening(false);
+    rec.onresult = (e) => {
+      const text = e.results?.[0]?.[0]?.transcript ?? '';
+      if (text) {
+        setQ(text);
+        setOpen(true);
+      }
+    };
+    try {
+      rec.start();
+    } catch {
+      setListening(false);
+    }
+  };
 
   useEffect(() => {
     const stored = localStorage.getItem('hkg_recent_searches');
@@ -80,7 +115,7 @@ export function SearchBar({ autoFocus = false }: { autoFocus?: boolean }) {
             setOpen(true);
           }}
           onFocus={() => setOpen(true)}
-          placeholder="Search poultry medicine, layer feed, vaccines..."
+          placeholder={t('search')}
           className="w-full rounded-lg border border-gray-300 bg-white py-2 pl-9 pr-9 text-sm outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-100"
         />
         {q && (
@@ -96,6 +131,15 @@ export function SearchBar({ autoFocus = false }: { autoFocus?: boolean }) {
           </button>
         )}
       </form>
+      <button
+        type="button"
+        onClick={startVoice}
+        className={`absolute right-9 top-1/2 -translate-y-1/2 rounded p-1 ${listening ? 'text-red-600' : 'text-gray-400 hover:text-gray-600'}`}
+        aria-label="Voice search"
+        title="Voice search"
+      >
+        <Mic className={`h-4 w-4 ${listening ? 'animate-pulse' : ''}`} />
+      </button>
 
       {open && (
         <div className="absolute z-50 mt-1 max-h-96 w-full overflow-auto rounded-lg border border-gray-100 bg-white p-2 shadow-lg">

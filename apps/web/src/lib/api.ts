@@ -217,6 +217,27 @@ export const api = {
   createBrand: (body: Record<string, unknown>) => request('/catalog/brands', { method: 'POST', body }),
   updateBrand: (id: string, body: Record<string, unknown>) => request(`/catalog/brands/${id}`, { method: 'PUT', body }),
   deleteBrand: (id: string) => request(`/catalog/brands/${id}`, { method: 'DELETE' }),
+
+  // Growth / engagement
+  referral: () => request<{ success: boolean; data: { code: string | null; referredCount: number } }>('/growth/referral'),
+  loyalty: () => request<{ success: boolean; data: { points: number } }>('/growth/loyalty'),
+  flocks: () => request<{ success: boolean; data: import('./types').FlockProfile[] }>('/growth/flock'),
+  createFlock: (body: Record<string, unknown>) => request('/growth/flock', { method: 'POST', body }),
+  deleteFlock: (id: string) => request(`/growth/flock/${id}`, { method: 'DELETE' }),
+  prices: () => request<{ success: boolean; data: import('./types').PricePoint[] }>('/growth/prices', { auth: false }),
+  community: () => request<{ success: boolean; data: import('./types').CommunityPost[] }>('/growth/community'),
+  createPost: (body: Record<string, unknown>) => request('/growth/community', { method: 'POST', body }),
+  likePost: (id: string) => request(`/growth/community/${id}/like`, { method: 'POST' }),
+
+  // Doctor chat
+  doctorSessions: () => request<{ success: boolean; data: import('./types').DoctorSession[] }>('/doctor/sessions'),
+  createDoctorSession: (body: Record<string, unknown>) => request<{ success: boolean; data: import('./types').DoctorSession }>('/doctor/sessions', { method: 'POST', body }),
+  doctorMessages: (id: string) => request<{ success: boolean; data: import('./types').DoctorMessage[] }>(`/doctor/sessions/${id}/messages`),
+  sendDoctorMessage: (id: string, content: string) =>
+    request<{ success: boolean; data: { userMessage: import('./types').DoctorMessage; doctorMessage: import('./types').DoctorMessage } }>(
+      `/doctor/sessions/${id}/messages`,
+      { method: 'POST', body: { content } },
+    ),
 };
 
 export function downloadInvoice(id: string) {

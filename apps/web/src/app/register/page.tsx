@@ -1,25 +1,27 @@
 'use client';
 
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 
-export default function RegisterPage() {
+function RegisterInner() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { register } = useAuth();
   const { toast } = useToast();
   const [role, setRole] = useState<'CUSTOMER' | 'SELLER'>('CUSTOMER');
   const [form, setForm] = useState({ firstName: '', lastName: '', email: '', phone: '', password: '', shopName: '' });
   const [loading, setLoading] = useState(false);
+  const referralCode = searchParams.get('ref') ?? undefined;
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     try {
-      const user = await register({ ...form, role, ...(role === 'SELLER' ? { shopName: form.shopName } : {}) });
+      const user = await register({ ...form, role, ...(referralCode ? { referralCode } : {}), ...(role === 'SELLER' ? { shopName: form.shopName } : {}) });
       toast('Account created');
       if (role === 'SELLER') {
         router.push('/seller');
@@ -66,5 +68,13 @@ export default function RegisterPage() {
         </p>
       </div>
     </div>
+  );
+}
+
+export default function RegisterPage() {
+  return (
+    <Suspense fallback={<div className="flex justify-center py-20">Loading...</div>}>
+      <RegisterInner />
+    </Suspense>
   );
 }

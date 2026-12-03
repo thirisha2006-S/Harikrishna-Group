@@ -3,6 +3,8 @@ import './globals.css';
 import { AuthProvider } from '@/context/AuthContext';
 import { StoreProvider } from '@/context/StoreContext';
 import { ToastProvider } from '@/context/ToastContext';
+import { LanguageProvider } from '@/context/LanguageContext';
+import { DoctorFab } from '@/components/DoctorFab';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { BottomNav } from '@/components/BottomNav';
@@ -43,12 +45,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <AuthProvider>
           <StoreProvider>
             <ToastProvider>
-              <div className="flex min-h-screen flex-col">
-                <Header />
-                <main className="flex-1 pb-16 md:pb-0">{children}</main>
-                <Footer />
-                <BottomNav />
-              </div>
+              <LanguageProvider>
+                <div className="flex min-h-screen flex-col">
+                  <Header />
+                  <main className="flex-1 pb-16 md:pb-0">{children}</main>
+                  <Footer />
+                  <BottomNav />
+                  <DoctorFab />
+                </div>
+              </LanguageProvider>
             </ToastProvider>
           </StoreProvider>
         </AuthProvider>

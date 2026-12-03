@@ -17,3 +17,9 @@ export function generateOrderNumber(): string {
   const rand = Math.floor(1000 + Math.random() * 9000);
   return `HKG-${datePart}-${rand}`;
 }
+
+export function generateReferralCode(name: string): string {
+  const base = slugify(name).replace(/-/g, '').slice(0, 6).toUpperCase() || 'HKG';
+  const rand = Math.floor(100 + Math.random() * 900);
+  return `${base}${rand}`;
+}

@@ -11,6 +11,7 @@ export const registerSchema = z.object({
   lastName: z.string().min(1).max(60),
   shopName: z.string().max(120).optional(),
   gstin: z.string().max(20).optional(),
+  referralCode: z.string().max(20).optional(),
 });
 
 export const loginSchema = z.object({

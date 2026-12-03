@@ -149,6 +149,41 @@ orderRouter.post(
       return created;
     });
 
+    // Loyalty points: 1 point per ₹100 spent
+    const earnedPoints = Math.floor(totals.grandTotal / 100);
+    await prisma.customerProfile.upsert({
+      where: { userId },
+      update: { loyaltyPoints: { increment: earnedPoints } },
+      create: { userId, firstName: '', lastName: '', loyaltyPoints: earnedPoints },
+    });
+
+    // Referral reward: on the new customer's first order, reward the referrer
+    const firstOrder = (await prisma.order.count({ where: { userId } })) === 1;
+    if (firstOrder) {
+      const me = await prisma.user.findUnique({ where: { id: userId } });
+      if (me?.referredBy) {
+        const referrer = await prisma.user.findUnique({ where: { id: me.referredBy } });
+        if (referrer) {
+          await prisma.coupon.create({
+            data: {
+              code: `REF-${Date.now().toString(36).toUpperCase()}`,
+              type: 'FIXED',
+              value: 100,
+              minOrderValue: 500,
+              isActive: true,
+            },
+          });
+          await notify({
+            userId: referrer.id,
+            title: 'Referral reward earned!',
+            body: 'A new farmer joined using your referral code. A ₹100 coupon has been added to your account.',
+            channels: ['IN_APP', 'EMAIL'],
+            emailTo: referrer.email,
+          });
+        }
+      }
+    }
+
     // Payment setup
     let payment = null;
     let razorpayOrder: { id: string; amount: number; currency: string } | null = null;

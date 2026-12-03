@@ -248,3 +248,48 @@ export interface DashboardData {
   recentOrders: Order[];
   recentTransactions: unknown[];
 }
+export interface FlockProfile {
+  id: string;
+  name: string;
+  birdType: string;
+  breed?: string | null;
+  size: number;
+  ageWeeks?: number | null;
+  notes?: string | null;
+  createdAt: string;
+}
+
+export interface PricePoint {
+  id: string;
+  category: string;
+  location: string;
+  price: number;
+  unit: string;
+  recordedAt: string;
+}
+
+export interface CommunityPost {
+  id: string;
+  title: string;
+  body: string;
+  images: string[];
+  likes: number;
+  createdAt: string;
+  user?: { email?: string; customerProfile?: CustomerProfile | null };
+}
+
+export interface DoctorSession {
+  id: string;
+  subject: string | null;
+  createdAt: string;
+  updatedAt: string;
+  lastMessage: string | null;
+}
+
+export interface DoctorMessage {
+  id: string;
+  sessionId: string;
+  sender: string;
+  content: string;
+  createdAt: string;
+}

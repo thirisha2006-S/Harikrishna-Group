@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { Heart, ShoppingCart, User as UserIcon, Menu, X, LogOut, LayoutDashboard, Bell } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useStore } from '@/context/StoreContext';
+import { useLanguage, type Lang } from '@/context/LanguageContext';
 import { api } from '@/lib/api';
 import type { Category } from '@/lib/types';
 import { SearchBar } from './SearchBar';
@@ -14,6 +15,7 @@ import { SearchBar } from './SearchBar';
 export function Header() {
   const { user, logout } = useAuth();
   const { cartCount, wishlist } = useStore();
+  const { lang, setLang, t } = useLanguage();
   const router = useRouter();
   const [categories, setCategories] = useState<Category[]>([]);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -70,6 +72,17 @@ export function Header() {
               <Bell className="h-5 w-5 text-gray-700" />
             </Link>
 
+            <select
+              value={lang}
+              onChange={(e) => setLang(e.target.value as Lang)}
+              className="rounded-lg border border-gray-200 bg-white px-1.5 py-1 text-xs text-gray-700"
+              aria-label="Language"
+            >
+              <option value="en">EN</option>
+              <option value="te">తెలుగు</option>
+              <option value="hi">हिंदी</option>
+            </select>
+
             {user ? (
               <div className="relative">
                 <button
@@ -119,7 +132,7 @@ export function Header() {
 
         <nav className="hidden items-center gap-1 overflow-x-auto border-t border-gray-100 py-1.5 md:flex">
           <Link href="/products" className="whitespace-nowrap rounded px-2 py-1 text-sm font-medium text-gray-700 hover:bg-primary-50">
-            All Products
+            {t('allProducts')}
           </Link>
           {categories.map((c) => (
             <Link

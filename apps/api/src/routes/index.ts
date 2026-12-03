@@ -11,6 +11,8 @@ import { reviewRouter } from './review.routes.js';
 import { notificationRouter } from './notification.routes.js';
 import { adminRouter } from './admin.routes.js';
 import { sellerRouter } from './seller.routes.js';
+import { growthRouter, publicGrowthRouter } from './growth.routes.js';
+import { doctorRouter } from './doctor.routes.js';
 
 export const apiRouter = Router();
 
@@ -30,3 +32,6 @@ apiRouter.use('/reviews', reviewRouter);
 apiRouter.use('/notifications', notificationRouter);
 apiRouter.use('/admin', adminRouter);
 apiRouter.use('/seller', sellerRouter);
+apiRouter.use('/growth', publicGrowthRouter);
+apiRouter.use('/growth', growthRouter);
+apiRouter.use('/doctor', doctorRouter);

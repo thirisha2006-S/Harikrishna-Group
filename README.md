@@ -110,6 +110,15 @@ Open **http://localhost:3000**.
 - Order history, tracking timeline, cancel, returns/refunds, invoice PDF, reorder.
 - Reviews with verified-purchase badges, notifications (in-app + email).
 
+### Growth & Engagement
+- **Referral program**: every user gets a unique code; share `register?ref=CODE`; referrer earns a ₹100 coupon when the new farmer places their first order.
+- **Loyalty points**: earn 1 point per ₹100 spent, tracked on the account.
+- **My Flocks**: save flock profiles (type, breed, size, age, notes) for tailored care.
+- **Live Price Board**: today's egg & feed rates (public, on the homepage).
+- **Farmer Community**: post tips/questions, like others' posts.
+- **Coop Kit Builder**: one-tap bundles (layer / broiler / vaccination) added straight to the cart.
+- **Multi-language** (English / తెలుగు / हिंदी) toggle and **voice search** (Web Speech API).
+
 ### Admin (`/admin`)
 - Dashboard: sales, orders, customers, products, low-stock, pending orders & prescriptions, recent transactions.
 - Product & category & brand management (create/edit/delete, images, stock, Rx flag, activate/deactivate).
@@ -149,10 +158,11 @@ Base URL: `http://localhost:4000/api`
 | Reviews | `GET /reviews/product/:productId`, `POST /reviews` |
 | Admin | `/admin/dashboard`, `/admin/orders`, `/admin/customers`, `/admin/inventory`, `/admin/coupons`, `/admin/sellers`, `/admin/reports/*` |
 | Seller | `/seller/dashboard`, `/seller/products`, `/seller/orders` |
+| Growth | `GET /growth/referral`, `/growth/loyalty`, `/growth/flock`, `POST /growth/flock`, `DELETE /growth/flock/:id`, `GET /growth/prices` (public), `GET /growth/community`, `POST /growth/community`, `POST /growth/community/:id/like` |
 
 ---
 
 ## Notes
-- Seed data is for development/testing only. Replace with real catalogue data before production.
+- Seed data is for development/testing only (127 demo products across 10 categories: 120-product Poultry & Hen Care catalogue plus retained prescription/medicine/vaccine/testing items). Replace with real catalogue data before production. Product images use local files for the retained items and `picsum.photos` placeholders for the generated catalogue.
 - Without Razorpay keys, online payments stay `PENDING`; **COD** works out of the box for testing the full order flow.
 - Prescription documents & product images are stored under `apps/api/uploads` (served at `/uploads/...`). Configure S3/GCS for production.

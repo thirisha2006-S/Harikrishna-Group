@@ -6,7 +6,8 @@ import Image from 'next/image';
 import { ProductCard } from '@/components/ProductCard';
 import { Spinner } from '@/components/ui';
 import { api } from '@/lib/api';
-import type { Product, Category } from '@/lib/types';
+import type { Product, Category, PricePoint } from '@/lib/types';
+import { TrendingUp, Users, Package, Stethoscope } from 'lucide-react';
 
 const BANNERS = [
   { title: 'Complete Poultry & Hen Care', subtitle: 'Medicines, feed, vaccines & equipment for your flock', color: 'from-primary-800 to-primary-600', emoji: '🐔' },
@@ -16,10 +17,12 @@ const BANNERS = [
 
 export default function HomePage() {
   const [data, setData] = useState<{ featured: Product[]; bestSelling: Product[]; newArrivals: Product[]; categories: Category[] } | null>(null);
+  const [prices, setPrices] = useState<PricePoint[]>([]);
   const [banner, setBanner] = useState(0);
 
   useEffect(() => {
     api.home().then((r) => setData(r.data)).catch(() => setData(null));
+    api.prices().then((r) => setPrices(r.data)).catch(() => {});
     const t = setInterval(() => setBanner((b) => (b + 1) % BANNERS.length), 5000);
     return () => clearInterval(t);
   }, []);
@@ -89,6 +92,42 @@ export default function HomePage() {
           ))}
         </div>
       </section>
+
+      {/* Quick links */}
+      <section className="mb-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <Link href="/doctor-chat" className="card flex items-center gap-3 p-4 transition-shadow hover:shadow-md">
+          <Stethoscope className="h-6 w-6 text-primary-700" />
+          <div><p className="text-sm font-semibold text-gray-900">Ask a Doctor</p><p className="text-xs text-gray-500">Free poultry care chat</p></div>
+        </Link>
+        <Link href="/community" className="card flex items-center gap-3 p-4 transition-shadow hover:shadow-md">
+          <Users className="h-6 w-6 text-primary-700" />
+          <div><p className="text-sm font-semibold text-gray-900">Farmer Community</p><p className="text-xs text-gray-500">Tips & questions</p></div>
+        </Link>
+        <Link href="/coop-builder" className="card flex items-center gap-3 p-4 transition-shadow hover:shadow-md">
+          <Package className="h-6 w-6 text-primary-700" />
+          <div><p className="text-sm font-semibold text-gray-900">Coop Kit Builder</p><p className="text-xs text-gray-500">One-tap bundles</p></div>
+        </Link>
+        <Link href="/products" className="card flex items-center gap-3 p-4 transition-shadow hover:shadow-md">
+          <TrendingUp className="h-6 w-6 text-primary-700" />
+          <div><p className="text-sm font-semibold text-gray-900">Live Price Board</p><p className="text-xs text-gray-500">Today's rates</p></div>
+        </Link>
+      </section>
+
+      {/* Live price board */}
+      {prices.length > 0 && (
+        <section className="mb-10">
+          <h2 className="mb-4 flex items-center gap-2 text-xl font-bold text-gray-900"><TrendingUp className="h-5 w-5 text-primary-700" /> Live Market Prices</h2>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {prices.slice(0, 8).map((p) => (
+              <div key={p.id} className="card p-4">
+                <p className="text-xs font-medium uppercase text-gray-500">{p.category.replace('_', ' ')}</p>
+                <p className="mt-1 text-lg font-bold text-primary-800">₹{p.price}<span className="text-xs font-normal text-gray-400">/{p.unit}</span></p>
+                <p className="text-xs text-gray-400">{p.location}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       <Section title="Featured Products" items={data.featured} href="/products?sort=rating" />
       <Section title="Best Sellers" items={data.bestSelling} href="/products?sort=popularity" />
