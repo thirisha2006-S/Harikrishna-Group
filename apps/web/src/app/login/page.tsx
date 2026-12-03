@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
@@ -69,7 +70,7 @@ export default function LoginPage() {
     <div className="mx-auto flex max-w-md flex-col px-4 py-12">
       <div className="card p-8">
         <div className="mb-6 text-center">
-          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-primary-800 text-2xl text-white">🐾</span>
+          <Image src="/icon-192.png" alt="Hare Krishna Group" width={56} height={56} className="mx-auto h-14 w-14 rounded-2xl" priority />
           <h1 className="mt-3 text-2xl font-bold text-gray-900">Welcome back</h1>
           <p className="text-sm text-gray-500">Login to Hare Krishna Group</p>
         </div>

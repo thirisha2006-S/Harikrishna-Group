@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Heart, ShoppingCart, User as UserIcon, Menu, X, LogOut, LayoutDashboard, Bell } from 'lucide-react';
@@ -37,7 +38,7 @@ export function Header() {
           </button>
 
           <Link href="/" className="flex items-center gap-2">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary-800 text-lg text-white">🐾</span>
+            <Image src="/icon-192.png" alt="Hare Krishna Group" width={40} height={40} className="h-9 w-9 rounded-lg" priority />
             <span className="hidden text-lg font-bold leading-tight text-primary-900 sm:block">
               Hare Krishna Group
               <span className="block text-[10px] font-medium uppercase tracking-wide text-primary-600">Poultry & Hen Care</span>

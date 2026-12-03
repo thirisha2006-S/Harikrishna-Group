@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Image from 'next/image';
 
 export function Footer() {
   return (
@@ -6,7 +7,7 @@ export function Footer() {
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary-800 text-lg text-white">🐾</span>
+            <Image src="/icon-192.png" alt="Hare Krishna Group" width={36} height={36} className="h-9 w-9 rounded-lg" />
             <span className="text-lg font-bold text-primary-900">Hare Krishna Group</span>
           </div>
           <p className="mt-3 text-sm text-gray-500">
