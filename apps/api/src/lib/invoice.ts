@@ -15,7 +15,7 @@ export function generateInvoicePdf(data: InvoiceData): Promise<Buffer> {
     doc.on('end', () => resolve(Buffer.concat(chunks)));
     doc.on('error', reject);
 
-    doc.fontSize(20).fillColor('#14532d').text('Hare Krishna Group', { align: 'left' });
+    doc.fontSize(20).fillColor('#14532d').text('Harikrishna Group', { align: 'left' });
     doc
       .fontSize(10)
       .fillColor('#555')

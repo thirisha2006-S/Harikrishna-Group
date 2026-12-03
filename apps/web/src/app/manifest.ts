@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Hare Krishna Group — Poultry & Hen Care',
+    name: 'Harikrishna Group — Poultry & Hen Care',
     short_name: 'HKG Poultry',
     description:
       'Buy poultry medicines, hen care products, layer & broiler feed, vaccines and equipment for your flock.',

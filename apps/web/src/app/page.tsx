@@ -53,7 +53,7 @@ export default function HomePage() {
       {/* Hero banner */}
       <section className={`relative mb-8 overflow-hidden rounded-2xl bg-gradient-to-r ${BANNERS[banner].color} p-8 text-white sm:p-12`}>
         <div className="relative z-10 max-w-xl">
-          <p className="mb-2 text-sm font-medium uppercase tracking-wide text-white/80">Hare Krishna Group</p>
+          <p className="mb-2 text-sm font-medium uppercase tracking-wide text-white/80">Harikrishna Group</p>
           <h1 className="text-3xl font-bold sm:text-4xl">{BANNERS[banner].title}</h1>
           <p className="mt-2 text-white/90">{BANNERS[banner].subtitle}</p>
           <Link href="/products" className="mt-5 inline-block rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-primary-900 hover:bg-primary-50">

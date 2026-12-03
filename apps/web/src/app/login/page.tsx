@@ -70,9 +70,9 @@ export default function LoginPage() {
     <div className="mx-auto flex max-w-md flex-col px-4 py-12">
       <div className="card p-8">
         <div className="mb-6 text-center">
-          <Image src="/icon-192.png" alt="Hare Krishna Group" width={56} height={56} className="mx-auto h-14 w-14 rounded-2xl" priority />
+          <Image src="/icon-192.png" alt="Harikrishna Group" width={56} height={56} className="mx-auto h-14 w-14 rounded-2xl" priority />
           <h1 className="mt-3 text-2xl font-bold text-gray-900">Welcome back</h1>
-          <p className="text-sm text-gray-500">Login to Hare Krishna Group</p>
+          <p className="text-sm text-gray-500">Login to Harikrishna Group</p>
         </div>
 
         <div className="mb-4 flex rounded-lg bg-gray-100 p-1 text-sm">

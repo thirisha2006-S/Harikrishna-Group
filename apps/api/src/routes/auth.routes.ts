@@ -61,7 +61,7 @@ authRouter.post(
 
     await notify({
       userId: user.id,
-      title: 'Welcome to Hare Krishna Group',
+      title: 'Welcome to Harikrishna Group',
       body: `Hi ${firstName}, your ${role.toLowerCase()} account is ready.`,
       channels: ['IN_APP', 'EMAIL'],
       emailTo: email,

@@ -38,9 +38,9 @@ export function Header() {
           </button>
 
           <Link href="/" className="flex items-center gap-2">
-            <Image src="/icon-192.png" alt="Hare Krishna Group" width={40} height={40} className="h-9 w-9 rounded-lg" priority />
+            <Image src="/icon-192.png" alt="Harikrishna Group" width={40} height={40} className="h-9 w-9 rounded-lg" priority />
             <span className="hidden text-lg font-bold leading-tight text-primary-900 sm:block">
-              Hare Krishna Group
+              Harikrishna Group
               <span className="block text-[10px] font-medium uppercase tracking-wide text-primary-600">Poultry & Hen Care</span>
             </span>
           </Link>

@@ -1,4 +1,4 @@
-# Hare Krishna Group — Animal Care Marketplace
+# Harikrishna Group — Animal Care Marketplace
 
 A production-oriented, full-stack **veterinary e-commerce marketplace** inspired by Amazon & Flipkart. Customers browse, search, compare and buy veterinary medicines, animal-health supplements and pet/farm care products for **cattle, goats, sheep, dogs, cats and poultry**. Includes a secure **admin dashboard**, an optional **multi-vendor seller** mode, **Razorpay** payments, and a mandatory **prescription-verification workflow** for restricted veterinary medicines.
 

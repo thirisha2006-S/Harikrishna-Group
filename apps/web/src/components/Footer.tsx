@@ -7,8 +7,8 @@ export function Footer() {
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <div className="flex items-center gap-2">
-            <Image src="/icon-192.png" alt="Hare Krishna Group" width={36} height={36} className="h-9 w-9 rounded-lg" />
-            <span className="text-lg font-bold text-primary-900">Hare Krishna Group</span>
+            <Image src="/icon-192.png" alt="Harikrishna Group" width={36} height={36} className="h-9 w-9 rounded-lg" />
+            <span className="text-lg font-bold text-primary-900">Harikrishna Group</span>
           </div>
           <p className="mt-3 text-sm text-gray-500">
             Your trusted marketplace for poultry medicines, hen care, layer & broiler feed, vaccines and equipment.
@@ -42,7 +42,7 @@ export function Footer() {
         </div>
       </div>
       <div className="border-t border-gray-100 py-4 text-center text-xs text-gray-400">
-        © {new Date().getFullYear()} Hare Krishna Group Poultry & Hen Care Marketplace. All rights reserved.
+        © {new Date().getFullYear()} Harikrishna Group Poultry & Hen Care Marketplace. All rights reserved.
       </div>
     </footer>
   );

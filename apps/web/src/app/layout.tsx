@@ -8,7 +8,7 @@ import { Footer } from '@/components/Footer';
 import { BottomNav } from '@/components/BottomNav';
 
 export const metadata: Metadata = {
-  title: 'Hare Krishna Group | Poultry & Hen Care Marketplace',
+  title: 'Harikrishna Group | Poultry & Hen Care Marketplace',
   description:
     'Buy poultry medicines, hen care products, layer & broiler feed, vaccines and equipment for your flock.',
   manifest: '/manifest.webmanifest',

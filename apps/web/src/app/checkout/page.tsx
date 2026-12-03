@@ -136,7 +136,7 @@ function CheckoutInner() {
             order_id: razorpayOrder.id,
             amount: razorpayOrder.amount,
             currency: razorpayOrder.currency,
-            name: 'Hare Krishna Group',
+            name: 'Harikrishna Group',
             description: `Order ${res.data.order.orderNumber}`,
             handler: async (response: Record<string, string>) => {
               try {

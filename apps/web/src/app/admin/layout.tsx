@@ -26,7 +26,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <div className="sticky top-28 space-y-1">
             <div className="mb-3 rounded-lg bg-primary-800 p-3 text-white">
               <p className="text-sm font-semibold">Admin Dashboard</p>
-              <p className="text-xs text-white/70">Hare Krishna Group</p>
+              <p className="text-xs text-white/70">Harikrishna Group</p>
             </div>
             {NAV.map((n) => {
               const active = n.exact ? pathname === n.href : pathname.startsWith(n.href);
