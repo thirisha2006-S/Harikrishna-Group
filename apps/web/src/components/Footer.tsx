@@ -36,8 +36,8 @@ export function Footer() {
           <h4 className="mb-3 text-sm font-semibold text-gray-900">Support</h4>
           <ul className="space-y-2 text-sm text-gray-500">
             <li>Prescription-only products require verification.</li>
-            <li>Email: support@hkgmarketplace.in</li>
-            <li>Phone: 1800-123-4567</li>
+            <li>Email: harikrishna.p.iho@gmail.com</li>
+            <li>Phone: 8105615965</li>
           </ul>
         </div>
       </div>
